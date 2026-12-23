@@ -5,6 +5,9 @@ import {Test} from "forge-std/Test.sol";
 import {PQWallet} from "../src/PQWallet.sol";
 import {Vectors128sData as V} from "./Vectors128sData.sol";
 
+/// @notice Format/encoding vectors for the on-chain actions plus release, handoff,
+///         log, and witness encodings used by off-chain components not shipped in
+///         this repository (covered here as pure encoding compatibility vectors).
 contract Vectors128sTest is Test {
     address internal constant WALLET = 0x1111111111111111111111111111111111111111;
     address internal constant ACTIVE = 0x2222222222222222222222222222222222222222;

@@ -6,7 +6,8 @@ import {
     Expired,
     InvalidSignature,
     InvalidPublicKey,
-    VerifierCallFailed
+    VerifierCallFailed,
+    AuthEpochOverflow
 } from "../src/Errors.sol";
 import {MockVerifier128s} from "./mocks/MockVerifier128s.sol";
 import {ReenterTarget} from "./mocks/ReenterTarget.sol";
@@ -300,6 +301,25 @@ contract PQWallet128sActionsTest is PQWallet128sBase {
         vm.expectRevert(VerifierCallFailed.selector);
         wallet.rotate(PK2, dummySig(), dl, dummySig());
         assertEq(wallet.publicKey(), PK1);
+    }
+
+    function testRotateRevertsOnAuthEpochOverflow() public {
+        uint64 dl = deadline(1 hours);
+        bytes32 popDigest = popDigestFor(wallet, PK1, PK2, 0, dl);
+        bytes memory popSig = dummySig();
+        bytes32 payloadHash = keccak256(abi.encode(PK2, popSig));
+        allowAction(wallet, active, PK1, bytes32("rotate"), payloadHash, 0, dl);
+        active.allow(PK2, popDigest);
+
+        // Slots: _active (0-2), publicKey (3), nonce (4), authEpoch (5).
+        vm.store(address(wallet), bytes32(uint256(5)), bytes32(uint256(type(uint64).max)));
+        assertEq(wallet.authEpoch(), type(uint64).max);
+
+        vm.expectRevert(AuthEpochOverflow.selector);
+        wallet.rotate(PK2, popSig, dl, dummySig());
+        assertEq(wallet.publicKey(), PK1);
+        assertEq(wallet.nonce(), 0);
+        assertEq(wallet.authEpoch(), type(uint64).max);
     }
 
     function testAuthEpochPreventsMessageRevivalAcrossRotationAndRotationBack() public {

@@ -20,10 +20,12 @@ This repository contains:
 
 - `PQWallet` (`src/PQWallet.sol`) — a smart-contract wallet authenticated by final
   FIPS 205 SLH-DSA-SHA2-128s. Actions use the unified `PQWALLET-ACTION/v1`
-  envelope; verifier upgrades are forward-only, timelocked (48 hours), and
-  expiring (7 days after `eta`). The wallet has no owner, admin, pause, proxy,
-  delegatecall, or selfdestruct, and no rollback, previous-verifier fallback, or
-  recovery-sweep path.
+  envelope; verifier upgrades require a target whose version label differs
+  from the active one, are timelocked (48 hours), and expire (7 days after
+  `eta`). There is no version ordering, automatic rollback,
+  previous-verifier fallback, or recovery-sweep path; returning to an earlier
+  version label requires a new owner-signed upgrade. The wallet has no owner,
+  admin, pause, proxy, delegatecall, or selfdestruct.
 - `PQWalletFactory` (`src/PQWalletFactory.sol`) — deterministic CREATE2
   deployment committing `schemeVersionId`, `publicKey`, and the verifier tuple
   (`activeVerifier`, `activeVersion`, `activeCodehash`). No owner, setter,
@@ -35,8 +37,8 @@ This repository contains:
   precompile at `0x02`.
 
 The Sepolia deployment recorded in `deployments/sepolia.json` is testnet-only.
-There is no mainnet deployment and no audit. It was deployed with an interim
-testnet-only release trust root that is not part of this repository. This
+There is no mainnet deployment and no audit. It was deployed from a
+testnet-only deployer account that is not part of this repository. This
 repository contains no private keys, keystores, `.env` files, or deployment
 logs.
 

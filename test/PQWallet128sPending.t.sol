@@ -15,7 +15,8 @@ import {
     InvalidVerifierCodehash,
     InvalidVerifierVersion,
     InvalidTargetVersion,
-    InvalidSignature
+    InvalidSignature,
+    TimestampOverflow
 } from "../src/Errors.sol";
 import {MockVerifier128s} from "./mocks/MockVerifier128s.sol";
 import {PQWallet128sBase} from "./PQWallet128sBase.t.sol";
@@ -283,6 +284,19 @@ contract PQWallet128sPendingTest is PQWallet128sBase {
         allowAction(wallet, active, PK1, bytes32("activate"), activatePH, wallet.nonce(), dl);
         vm.expectRevert(InvalidVerifierCodehash.selector);
         wallet.activate(sp, dl, dummySig());
+    }
+
+    function testSchedulingRevertsOnTimestampOverflow() public {
+        MockVerifier128s v2 = new MockVerifier128s(SCHEME, V2);
+        PQWallet.VerifierTuple memory target = tupleOf(v2);
+        uint256 nearMax = uint256(type(uint64).max) - 48 hours - 7 days + 1;
+        vm.warp(nearMax);
+        uint64 dl = type(uint64).max;
+        allowAction(wallet, active, PK1, bytes32("upgrade"), keccak256(abi.encode(target)), wallet.nonce(), dl);
+        vm.expectRevert(TimestampOverflow.selector);
+        wallet.upgrade(target, dl, dummySig());
+        assertEq(wallet.nonce(), 0);
+        assertEq(wallet.pendingHash(), bytes32(0));
     }
 
 }
