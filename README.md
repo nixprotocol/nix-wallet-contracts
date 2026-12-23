@@ -11,9 +11,13 @@ SLH-DSA-SHA2-128s:
 - unified `PQWALLET-ACTION/v1` envelope with six actions: `execute`, `rotate`,
   `upgrade`, `activate`, `cancel`, `replace`;
 - one pending-upgrade slot: scheduling sets `eta = now + 48h` and
-  `expiry = eta + 7d`;
-- forward-only verifier upgrades to a distinct version label (no rollback,
-  previous-verifier fallback, or recovery-sweep path);
+  `expiry = eta + 7d`; `replaceUpgrade` is hash-bound to the current pending
+  hash and also accepts `replacedPendingHash = 0` when the slot is empty,
+  which schedules a new pending upgrade via a signed `replace` action;
+- verifier upgrades require a target whose version label differs from the
+  active one (no version ordering, automatic rollback, previous-verifier
+  fallback, or recovery-sweep path; returning to an earlier version label
+  requires a new owner-signed upgrade);
 - key rotation with a proof-of-possession signature by the new key and an
   `authEpoch` increment that retires older epoch message signatures;
 - ERC-1271 (`isValidSignature` with magic value `0x1626ba7e`, plus
@@ -58,18 +62,28 @@ context, SHA-256 precompile at `0x02`): `n = 16`, `h = 63`, `d = 7`, `h' = 9`,
 
 Bytecode hashes depend on solc metadata, which embeds the project's
 `settings.remappings` string. The Sepolia deployment and
-`test-vectors/real-verifier-flow-vectors.json` pin the verifier runtime
-codehash `0xe96957a9ff45b81696a9c5b81f8d2e0f3fa290c7a3c9c4f30670d204b45a4d47`
-from the original workspace build. A verifier compiled inside this
-self-contained repository has identical executable runtime code (1,639 bytes)
-but a different trailing metadata hash (`0xa008cc56…`). The real-verifier tests
+`test-vectors/real-verifier-flow-vectors.json` pin the original-workspace
+runtime codehashes (verifier
+`0xe96957a9ff45b81696a9c5b81f8d2e0f3fa290c7a3c9c4f30670d204b45a4d47`, factory
+`0xf79bb1fdc4420dffb39540dc7c193c9c0728188b3dc75b11af2cec918c8bc409`, wallet
+`0x50c99ed60fa0ae878cfc6c18b876ffbf7a24f8311e2ac26c802cc90d736f6305`). A
+fresh build of this repository produces identical executable logic but
+different trailing metadata hashes: verifier `0xa008cc56…`, factory
+`0x2f527912…`, wallet `0x57e225ce…`. The factory embeds
+`type(PQWallet).creationCode`, so its runtime contains the wallet's metadata in
+addition to its own; all non-metadata bytes match. The real-verifier tests
 therefore execute the frozen `verifier.runtimeCodeHex` from the vector, and
 `script/Deploy128s.s.sol` pins the runtime and creation codehashes of the
-artifacts built from this repository.
+artifacts built from this repository (so it deploys bytecode whose metadata
+differs from the Sepolia deployment). To verify the deployed executable logic
+against a fresh build, strip the trailing CBOR metadata from both runtime
+bytecodes and compare the remaining prefixes. `sourceArchive` and
+`sourceSha256` are `null` in the manifest because the original workspace build
+archive is not published.
 
 ### Tests
 
-The 14 Foundry suites (74 tests) live in `test/`, with helpers and mocks in
+The 14 Foundry suites (76 tests) live in `test/`, with helpers and mocks in
 `test/mocks/`:
 
 - `Verifier128s.t.sol` — scheme/version views, EIP-170/EIP-3860 size bounds, 21
@@ -106,8 +120,8 @@ A testnet-only deployment exists on **Sepolia (chain id 11155111)**, deployed
 
 The full manifest is [`deployments/sepolia.json`](deployments/sepolia.json).
 This is testnet only; there is no mainnet deployment and no audit. The
-deployment used an interim testnet-only release trust root (not part of this
-repository).
+deployment used a testnet-only deployer account that is not part of this
+repository; no private keys or deployment logs are included.
 
 ## Measured cost
 
@@ -169,15 +183,22 @@ a simulation.
 
 - **Unaudited:** no external audit has been completed; do not use with real
   funds.
-- **Forward-only and unrecoverable by design:** there is no owner/admin recovery,
-  rollback, previous-verifier fallback, or sweep path. Losing the signing key
-  loses control of the wallet; upgrades are one-way and time-windowed.
+- **Distinct-version upgrades and unrecoverable by design:** there is no
+  owner/admin recovery, automatic rollback, previous-verifier fallback, or
+  sweep path, and no version ordering: an upgrade target only needs a version
+  label different from the active one, so returning to an earlier label
+  requires a new owner-signed upgrade. Losing the signing key loses control of
+  the wallet; upgrades are time-windowed.
+- **ERC-1271 failure modes:** `isValidSignature` and `verifyMessage` return
+  failure for invalid or wrong-length signatures, but revert with
+  `VerifierCallFailed` if the active verifier cannot be called (missing code,
+  failed staticcall, or malformed return data).
 - **Precompile dependency:** verification assumes the standard SHA-256 precompile
   at `0x02`; malformed return data reverts.
 - **Zero-key policy:** the verifier accepts cryptographically valid inputs only
   and does not reject an all-zero public key; the wallet and factory reject it.
-- **Testnet only:** the Sepolia deployment used an interim testnet-only release
-  trust root held outside this repository and has not been audited.
+- **Testnet only:** the Sepolia deployment used a testnet-only deployer account
+  held outside this repository and has not been audited.
 
 ## Links
 

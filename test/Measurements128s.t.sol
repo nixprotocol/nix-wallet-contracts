@@ -8,7 +8,7 @@ import {SLHDSA_SHA2_128s_Verifier} from "../src/SLHDSA_SHA2_128s_Verifier.sol";
 import {MockVerifier128s} from "./mocks/MockVerifier128s.sol";
 import {PQWallet128sBase} from "./PQWallet128sBase.t.sol";
 
-/// @notice Logs gas used by the measured paths; numbers are captured in docs/BENCHMARKS.md.
+/// @notice Logs gas used by the measured paths; numbers are captured in README.md (Measured cost).
 contract Measurements128sTest is PQWallet128sBase {
     function testMeasureMockWalletActions() public {
         vm.deal(address(wallet), 10 ether);
