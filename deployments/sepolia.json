@@ -1,0 +1,32 @@
+{
+  "status": "live",
+  "chainId": 11155111,
+  "network": "sepolia",
+  "deployedAt": "2026-12-23T08:40:00Z",
+  "blockNumber": 12395220,
+  "deployer": "0x5D2E82616CfF6D6Af08c8d5ffc395844ca78E8E3",
+  "verifier": "0x37fCc02F82c7F9093128b6D58315566F6ee56850",
+  "verifierCodehash": "0xe96957a9ff45b81696a9c5b81f8d2e0f3fa290c7a3c9c4f30670d204b45a4d47",
+  "verifierInitcodeHash": "0x2d771899373fdba975bdad570182eed947688992b32cea7e0e196a371c67251b",
+  "verifierVersion": "0x76312e302e300000000000000000000000000000000000000000000000000000",
+  "schemeVersionId": "0x736c682d6473612d736861322d31323873000000000000000000000000000000",
+  "factory": "0x323294dbD7FCcDcBcA51E41E4c4e9bD370F97F83",
+  "factoryCodehash": "0xf79bb1fdc4420dffb39540dc7c193c9c0728188b3dc75b11af2cec918c8bc409",
+  "walletCodehash": "0x50c99ed60fa0ae878cfc6c18b876ffbf7a24f8311e2ac26c802cc90d736f6305",
+  "transactions": {
+    "verifier": {
+      "hash": "0x04a12ba7c74c2bd0a01559b5f0d04f2b4691ce7123be5c7c828ed7eb6f22b2a7",
+      "nonce": 6,
+      "gasUsed": 2742007
+    },
+    "factory": {
+      "hash": "0x5f4137fb9597b7651f1cbcfd9421ce45ba0de4775ee36c95d2415666ec359f22",
+      "nonce": 7,
+      "gasUsed": 17770414
+    }
+  },
+  "sourceArchive": null,
+  "sourceSha256": null,
+  "solc": "0.8.28",
+  "notes": "Interim testnet-only NixWallet 128s deployment on Sepolia (decision 2026-12-23 #3, Option A). Deployed from the local nix keystore account via forge create; neither contract has constructor args, an owner, a setter, or an upgrade path. Verifier/factory runtime codehashes were re-read from Sepolia via cast code + cast keccak and match the compiled artifacts (solc 0.8.28, via_ir, optimizer 200). walletCodehash is keccak256(type(PQWallet).runtimeCode), derived from the compiled artifact; the wallet constructor args live in storage. The release trust root is an interim testnet-only root held outside the repo; no external audit has been completed."
+}

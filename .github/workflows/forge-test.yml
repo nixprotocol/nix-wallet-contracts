@@ -1,0 +1,51 @@
+name: Foundry tests
+
+# Run on pull requests and pushes to main; keep manual dispatch for release checks.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Read-only token; the workflow only checks out and compiles/tests the repo.
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    name: 128s wallet contracts
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
+        with:
+          version: v1.5.0
+      - name: Build
+        run: forge build
+      - name: Format
+        # Pre-existing sources are not all forge fmt clean, and the mirrored
+        # verifier/interface must stay byte-identical. Check only the files
+        # that are already formatted.
+        run: >-
+          forge fmt --check
+          src/Errors.sol
+          test/Derivation128s.t.sol
+          test/PQWallet128sAttackVectors.t.sol
+          test/PQWallet128sFactoryValidation.t.sol
+          test/PQWallet128sFuzz.t.sol
+          test/PQWallet128sRealVerifier.t.sol
+          test/Verifier128s.t.sol
+          test/mocks/BadViewVerifier.sol
+          test/mocks/MockERC20.sol
+          test/mocks/MockVerifier128s.sol
+      - name: Lint
+        run: forge lint
+      - name: Test
+        run: forge test -vv
