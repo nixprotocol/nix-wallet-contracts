@@ -5,7 +5,7 @@ wallet contracts and their tests; keep changes small and focused.
 
 ## Development
 
-Requires [Foundry](https://book.getfoundry.sh/) (tested with v1.5.0). `forge-std`
+Requires [Foundry](https://book.getfoundry.sh/) (tested with v1.11.0). `forge-std`
 is a git submodule pinned to v1.15.0, so fetch submodules before building:
 
 ```bash

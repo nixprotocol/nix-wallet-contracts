@@ -26,7 +26,7 @@ jobs:
           submodules: recursive
       - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
         with:
-          version: v1.5.0
+          version: v1.11.0
       - name: Build
         run: forge build
       - name: Format

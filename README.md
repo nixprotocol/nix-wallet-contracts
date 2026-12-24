@@ -145,7 +145,7 @@ numbers.
 
 ## Build and test
 
-Requires [Foundry](https://book.getfoundry.sh/) (tested with v1.5.0).
+Requires [Foundry](https://book.getfoundry.sh/) (tested with v1.11.0).
 `forge-std` is a git submodule pinned to v1.15.0, so fetch submodules:
 
 ```bash
