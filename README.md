@@ -179,6 +179,16 @@ reverts if an existing manifest's `chainId` differs from the RPC's chain id. It
 contains no private keys, RPC URLs, or network defaults; omit `--broadcast` for
 a simulation.
 
+## Scripts
+
+Node.js tooling for the contract side lives in `scripts/`:
+
+- `scripts/fill-sepolia-manifest.mjs` — builds `deployments/<network>.json` from a broadcast: verifies the observed runtime codehashes against the compiled artifacts in `out/` (keccak via `cast`), derives `walletCodehash`, validates the deployment metadata, and writes the manifest.
+- `scripts/local-devnet.mjs` — starts a local anvil devnet, deploys the verifier, the local-only `v1.1.0` wrapper verifier and the factory, and serves the test console. Local testing only.
+- `scripts/e2e-production-ui.mjs` — builds the release-gated 128s UI and drives headless Chrome through the 12 production E2E checks against the local release-policy devnet.
+
+The last two expect a sibling checkout of the wallet web app at `../nix-wallet` (its `128s/web` console, `node_modules`, and `128s/scripts/generate-release-bundle.mjs`). The soak and release-bundle scripts live in that repository under `128s/scripts/`.
+
 ## Security notes and limitations
 
 - **Unaudited:** no external audit has been completed; do not use with real
